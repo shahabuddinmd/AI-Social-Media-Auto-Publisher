@@ -28,3 +28,8 @@ An end-to-end automated content creation and publishing system built with **n8n*
 2. Add your API credentials for **Google Gemini**, **Tavily Search**, and **Meta Graph API**.
 3. Ensure binary data passthrough is enabled in the data-merging node.
 4. Activate the workflow and submit a topic via the trigger form.
+
+### 👨‍💻 Built By
+**MD SHAHABUDDIN**  
+*AI Automation & Custom AI Agent Specialist*  
+[GitHub](https://github.com/shahabuddinmd) | [LinkedIn](https://www.linkedin.com/in/shahabuddin-md)
