@@ -1,0 +1,260 @@
+{
+  "name": "AI Social Media Auto Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Content Topic Generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "97ccc8cc-5261-4752-a65b-914bb10b4c0c",
+      "name": "On form submission",
+      "webhookId": "5d202f34-0261-4c4b-8638-6f2af3385455"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a caption about this topic \" {{ $json.topic }} \" . Write it in 200 words.",
+        "options": {
+          "systemMessage": "You are a helpful assistant. Use Tavily as a tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "3bb2f5e0-f1bd-4b0a-9abb-f19364cf3ace",
+      "name": "Caption Gen Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        208
+      ],
+      "id": "d6962d21-6512-4e20-9ddf-f1502aeb7d14",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MRcTTPC5ot5Jtos8",
+          "name": "Google Gemini(PaLM) Api account 967"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate an image prompt for this topic \" {{ $('On form submission').item.json.topic }} \" . Just write the prompt, do not say anything else!",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        576,
+        -16
+      ],
+      "id": "0cb1fbfb-93c7-4a29-b98a-13ecb9abe9cb",
+      "name": "Image Prompt Gen Agent"
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.topic }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "67a86899-140a-45f3-82eb-0775070c046c",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "T5Lys5bM0SzKpHKp",
+          "name": "Tavily account 289"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        -16
+      ],
+      "id": "44b37ecf-e5fe-449e-819e-19bcd97ac630",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MRcTTPC5ot5Jtos8",
+          "name": "Google Gemini(PaLM) Api account 967"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2e4a715-7b9e-442c-82c5-5afe7c021bd2",
+              "name": "caption",
+              "value": "={{ $('Caption Gen Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1152,
+        -16
+      ],
+      "id": "295c2fbc-b0ef-4176-a6ee-8b818e0e1981",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -16
+      ],
+      "id": "942e8a14-0af0-45fe-9537-966023ec1895",
+      "name": "Facebook Graph API"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Caption Gen Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Caption Gen Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Image Prompt Gen Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caption Gen Agent": {
+      "main": [
+        [
+          {
+            "node": "Image Prompt Gen Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Caption Gen Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Prompt Gen Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3a55a35e-02b9-4114-a285-54cbbe11f88e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "nodeGroups": [],
+  "id": "00zVCkaolw8M1b5L",
+  "tags": []
+}
